@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarClock, Hand, IndianRupee, MapPin, MessageCircle, PawPrint, Timer } from "lucide-react";
@@ -31,6 +31,9 @@ function ClaimDialog({ post, open, onOpenChange, onClaimed }) {
   const safety = SAFETY_CATS.includes(post.category);
   const [ack, setAck] = useState(!safety);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open) setAck(!safety);
+  }, [open, safety]);
   const claim = async () => {
     setBusy(true);
     try {

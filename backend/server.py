@@ -105,7 +105,7 @@ async def register(body: RegisterIn, response: Response):
 @api.post("/auth/login")
 async def login(body: LoginIn, request: Request, response: Response):
     email = body.email.strip().lower()
-    ident = f"{request.client.host if request.client else 'x'}:{email}"
+    ident = f"login:{email}"
     attempt = await db.login_attempts.find_one({"identifier": ident}, {"_id": 0})
     if attempt and attempt.get("count", 0) >= 5:
         locked = datetime.fromisoformat(attempt["last"]) + timedelta(minutes=15)
@@ -355,7 +355,7 @@ def serialize_post(p, umap, viewer):
     out["claimer"] = public_user(umap.get(p.get("claimed_by")))
     contact, state = None, "hidden"
     has_number = author and (author.get("phone") or author.get("whatsapp"))
-    if p.get("show_contact") and has_number:
+    if p.get("show_contact") and has_number and author.get("contact_visibility") != "hidden":
         if author.get("contact_visibility") == "public" or viewer:
             contact = {"phone": author.get("phone") or "", "whatsapp": author.get("whatsapp") or author.get("phone") or ""}
             state = "visible"

@@ -1,0 +1,50 @@
+{
+  "summary": "First full-stack run of PetPrem. Backend: 17 pytest API tests (auth, profile, upload/serve, alerts, contact privacy, filters/sort, comments, resolve, messaging/unread, snake-rescue claim/release/submit, animal-communication summary, admin reject/approve/paid + earnings, admin users/posts, directory CRUD). 16/17 passed; the failure is a real privacy bug: an author with contact_visibility=hidden still has their phone/WhatsApp sent to any logged-in viewer. UI (Playwright, 390px mobile + 1920 desktop): guest browsing, guest redirects for /post /profile /messages, register -> onboarding -> home, admin email login, home tabs + pin/text area filters, Alerts type/status filters, Tasks group/category/status filters, creating an alert with an uploaded photo + YouTube link (gallery + iframe on card and detail, bold/bullet text renders), contact block (Call/WhatsApp hrefs when visible, sign-in prompt for guests, hidden note when show_contact is off), in-app message dialog -> thread -> inbox unread count + header badge, comment with photo, resolve toggle (owner only), task claim with the safety checkbox (Confirm stays disabled until it is ticked), pet_parent sees the role note instead of Claim, release, rescue proof (note required), AC structured summary (observed + suggestions required), admin Review Queue approve with an edited amount / reject with a reason, Payouts mark paid with ref, Profile earnings (Paid 750) + helps 1 + Verified + tag, Users verify/tag/moderator, Posts feature/remove (the removed post is gone from the feed and returns 404), Directory add/edit/delete, bottom nav. No JS page errors seen. Two further auth/security issues found: brute-force lockout does not work behind the ingress, and CORS reflects any origin with credentials.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/posts, GET /api/posts/{id} (serialize_post in server.py ~L358)", "issue": "PRIVACY: when the author's contact_visibility='hidden' and show_contact=true (and the CreatePost default is show_contact = visibility!=='hidden', so this is easy to hit when visibility changes after posting, or via the API), any logged-in viewer gets contact_state='visible' with the phone and WhatsApp in the payload. The UI promises 'Your number is never sent to other people'. Guests get 'login_required' instead of 'hidden'. Fix: if author.contact_visibility == 'hidden' -> contact=None, state='hidden' before the public/viewer check.", "priority": "HIGH"},
+      {"endpoint": "POST /api/auth/login", "issue": "Brute-force lockout does not work. The identifier is f'{request.client.host}:{email}', and behind the k8s ingress client.host alternates between proxy pod IPs (10.9.129.150 and .151), so attempts are split. 6 bad logins in a row all returned 401 and never 429 (mongo showed count 3 per IP). Use the first X-Forwarded-For IP, or key the lockout on the email alone.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "CORS middleware", "issue": "CORS_ORIGINS='*' with allow_credentials=True: Starlette reflects any Origin (an OPTIONS request with Origin https://evil.com got that origin back). Set explicit origins (the frontend URL)."},
+      {"endpoint": "POST /api/posts/{id}/comments, POST /api/threads", "issue": "No is_removed check: users can still comment on and message about removed posts if they know the id."},
+      {"endpoint": "DELETE /api/directory/{id}", "issue": "Always returns ok, even for an unknown id (no 404)."},
+      {"endpoint": "POST /api/posts/{id}/submit, POST /api/posts", "issue": "video_file / photos paths are not checked against db.files (owner/existence); any string is accepted."},
+      {"endpoint": "POST /api/auth/logout", "issue": "A JWT stays valid after logout (stateless, 7-day lifetime). Only the cookie is cleared."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PostDetail ClaimDialog", "issue": "The safety acknowledgement state (ack) is not reset when the dialog is reopened (for example after a release). The checkbox comes up already ticked, so a second claim skips the safety confirmation.", "selector": "[data-testid='claim-safety-checkbox']", "priority": "MEDIUM"},
+      {"component": "AppShell header unread badge", "issue": "The badge still shows the old count while the user is inside the thread that was just read. It clears only after going to another page or refetching.", "selector": "[data-testid='header-unread-badge']", "priority": "LOW"},
+      {"component": "Admin Directory / Directory page", "issue": "The listing delete (trash) button deletes immediately with no confirmation.", "selector": "[data-testid^='listing-delete-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Onboarding -> Home redirect (mobile)", "issues": ["After saving the profile, Home opens scrolled down past the title and filters (scroll position is not reset to the top)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_petprem_api.py", "/app/backend/tests/ui_setup.py", "/app/backend/tests/cleanup_test_data.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix serialize_post: never return the phone or WhatsApp when author.contact_visibility=='hidden' (for guests too, return state 'hidden')",
+    "Fix the login lockout key: use the X-Forwarded-For client IP or the email alone, so 5 failures give 429",
+    "Set explicit CORS_ORIGINS instead of '*' when credentials are allowed",
+    "Reset the claim dialog's ack state each time it opens for safety categories",
+    "Refresh the unread-count query after opening a thread (invalidate it in Thread.jsx)",
+    "Optional: block comments and threads on removed posts; add a delete confirmation for directory listings; return 404 on unknown listing delete"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 884 lines; split it into routers (auth, posts, threads, admin, directory, uploads)",
+    "serve_file caches every object in /tmp/petprem_cache with no size or TTL limit, and reads whole files into memory for Range requests",
+    "earnings_for loads up to 500 submissions per call; fine for an MVP",
+    "Media references in posts and submissions are not checked for ownership"
+  ],
+  "updated_files": ["/app/backend/tests/test_petprem_api.py", "/app/backend/tests/ui_setup.py", "/app/backend/tests/cleanup_test_data.py"],
+  "success_rate": {"backend": "94% (16/17; the failure is the real hidden-visibility privacy bug)", "frontend": "~95% (all requested flows worked; 3 minor UI issues)"},
+  "test_credentials": "Admin aitechmataa.in@gmail.com / PetPrem@Admin2026 works (bcrypt $2b$, httpOnly session_token cookie set). TEST_ users are created on the fly with password Test@1234.",
+  "seed_data_creation": "None kept. All TEST_ users, posts, comments, threads, messages, submissions, directory listings, file records and login_attempts were deleted by id with cleanup_test_data.py. The uploaded test images remain in object storage (no delete API); only their db.files records were removed. Seed and sample data were not modified (the sample pending submission 'Injured pigeon...' was left alone).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run backend: cd /app/backend && rm -f /tmp/petprem_test_ids.json && REACT_APP_BACKEND_URL=<url> python -m pytest tests/test_petprem_api.py -n 0 (tests depend on each other; use -n 0). Then clean up with: python tests/cleanup_test_data.py. ui_setup.py creates the parent, rescuer and care_helper users plus snake and AC tasks for UI runs and prints the credentials. test_09 should pass once the hidden-visibility fix is in. Google OAuth was checked only by inserting a user_sessions row (Bearer session token -> /auth/me 200, logout -> 401). Video file upload (50MB) was not tested with a real video; only image upload and YouTube links were.",
+  "rca of the issue": "Hidden contact leak: serialize_post checks `author.contact_visibility == 'public' or viewer` and never handles 'hidden', so hidden behaves like logged_in. Repro: register a user with visibility=hidden and a phone, POST an alert with show_contact=true, then GET it as another logged-in user and the contact.phone is present. Lockout: request.client.host is the ingress pod IP, which is not stable, so the counter is split across identifiers."
+}
