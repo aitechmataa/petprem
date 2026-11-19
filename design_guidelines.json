@@ -1,0 +1,389 @@
+{
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "project_overview": {
+    "name": "PetPrem",
+    "description": "Mobile-first community web app for Indian metro cities (Mumbai, Bengaluru, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata, Nashik) connecting pet parents, animal rescuers, and care helpers.",
+    "register": "Warm, reassuring, community-grounded vertical ops and mutual aid tool. Built for high-urgency street rescues and thoughtful neighborhood pet care, balancing rapid emergency response with transparent payout auditing.",
+    "audience": {
+      "primary_actors": [
+        {
+          "role": "Pet Parent",
+          "context": "Needs emergency help when a pet goes missing, or reliable neighborhood pet sitting, boarding, grooming, and vet transit.",
+          "key_decisions": "Whether to share direct phone/WhatsApp contacts or keep in-app, setting fair ₹ reward/compensation, validating sightings, closing alerts when resolved."
+        },
+        {
+          "role": "Animal Rescuer",
+          "context": "Field volunteers, wildlife-trained handlers (snakes, raptors), and street-stray rescuers operating in dense Indian metros.",
+          "key_decisions": "Assessing rescue urgency and personal safety gear (snake/trapped banner), claiming active tasks, recording field video proof, tracking earned rescue honorariums."
+        },
+        {
+          "role": "Care Helper",
+          "context": "Compassionate animal lovers offering short-term home foster, day sitting, animal communication sessions, or emergency pet supply drops.",
+          "key_decisions": "Evaluating pet temperaments and owner notes before claiming, submitting structured session notes, coordinating pickup/dropoff."
+        },
+        {
+          "role": "Admin / Moderator",
+          "context": "Community steward maintaining safety, reviewing rescue video evidence, assigning Verified badges, and approving ₹ compensation for manual UPI disbursement.",
+          "key_decisions": "Approving or rejecting video proof with constructive feedback, setting final ₹ payout values, marking payouts as Paid with transaction references."
+        }
+      ],
+      "geography": {
+        "cities": [
+          "Mumbai",
+          "Bengaluru",
+          "Delhi NCR",
+          "Pune",
+          "Hyderabad",
+          "Chennai",
+          "Kolkata",
+          "Nashik"
+        ],
+        "locality_matching": "Neighborhood name partial search or 6-digit Indian PIN code exact matching (e.g., 400050 Bandra, 560038 Indiranagar)."
+      }
+    }
+  },
+  "research_and_layout_tradeoffs": {
+    "workflow_analysis": {
+      "trigger": "An animal crisis (lost pet, injured stray dog, trapped cat, bird entangled in kite thread/manja, snake sighting) or urgent pet care requirement.",
+      "intake_method": "Fast mobile-first forms with photo gallery previews, inline video upload or Drive/YouTube link, urgency toggles, and granular contact privacy.",
+      "handoff_chain": "Poster creates post -> Community receives localized feed card -> Rescuer/Helper claims task -> Rescuer conducts field intervention -> Rescuer submits proof video or structured communication notes -> Admin verifies proof and confirms ₹ amount -> Status changes to Completed & ₹ marked Approved/Payable -> Admin executes UPI payout and tags Paid with reference ID."
+    },
+    "layout_comparison": {
+      "chosen_layout": "Mobile-First Bottom-Nav Workspace with Sticky Quick-Filter Header and Pinned Task Actions",
+      "alternative_considered": "Multi-pane Split Desktop Dashboard with persistent left drawer",
+      "tradeoff_analysis": "While a multi-pane split dashboard provides extensive horizontal real estate on desktop monitors, more than 85% of field rescues, stray sightings, and urgent foster handoffs occur on handheld smartphones by rescuers standing in traffic or alleys. The bottom-nav workspace ensures thumb-zone accessibility (Home, Alerts, Tasks, Post, Profile), keeps critical actions (Call, WhatsApp, Claim Task, Upload Proof) fixed above the bottom tab bar, and gracefully adapts to a clean 3-column centered layout on wider desktop screens without fragmenting user focus."
+    },
+    "navigation_structure": {
+      "chosen_structure": "Bottom Tab Bar (5 primary destinations: Home, Alerts, Tasks, Post (+), Profile) with Desktop Top Header adaptation",
+      "alternative_considered": "Persistent Hamburger Navigation Drawer",
+      "tradeoff_reasoning": "A hamburger drawer hides high-frequency destinations behind extra taps, which impedes fast triage during emergencies. The fixed 5-item bottom bar keeps high-priority alerts and tasks accessible within one thumb tap while maintaining uninterrupted visibility of active badges and unread message indicators."
+    }
+  },
+  "visual_directions_evaluation": {
+    "direction_1": {
+      "name": "Amber Terracotta & Palm Sanctuary (Warm Indian Earth & Life)",
+      "character": "Warm, reassuring, empathetic, grounded in community care. Uses terracotta amber tones, deep forest teal accents, and warm cream surfaces that soften distress while keeping critical alerts prominent.",
+      "palette_sample": {
+        "surface": "oklch(0.985 0.008 85)",
+        "accent": "oklch(0.56 0.150 48)",
+        "secondary_accent": "oklch(0.48 0.098 165)"
+      }
+    },
+    "direction_2": {
+      "name": "Clinical High-Contrast Tech Slate",
+      "character": "Monochrome slate gray with stark safety red and cobalt blue accents. High utilitarian legibility but emotionally sterile and cold for grieving or distressed pet owners.",
+      "palette_sample": {
+        "surface": "oklch(0.98 0 0)",
+        "accent": "oklch(0.50 0.22 25)",
+        "secondary_accent": "oklch(0.45 0.20 250)"
+      }
+    },
+    "chosen_direction": "Amber Terracotta & Palm Sanctuary",
+    "rationale": "PetPrem deals with vulnerable lives, distressed families, and dedicated community volunteers across Indian cities. A warm terracotta and palm aesthetic reflects care and trust without compromising clarity, pairing urgent amber/vermilion highlights with restorative palm greens and legible warm neutral surfaces."
+  },
+  "typography": {
+    "family": "Manrope",
+    "reason": "Manrope is a warm, modern, humanist geometric sans-serif with exceptional legibility on mobile screens, native tabular figures support for ₹ amounts and dates, and an empathetic cadence suited for community care.",
+    "code_family": "JetBrains Mono",
+    "scale": {
+      "caption": {
+        "size": "0.75rem",
+        "line_height": "1rem",
+        "weight": "500",
+        "letter_spacing": "0.01em",
+        "usage": "Metadata tags, timestamps, secondary counter labels"
+      },
+      "subtext": {
+        "size": "0.875rem",
+        "line_height": "1.25rem",
+        "weight": "400",
+        "letter_spacing": "0",
+        "usage": "Card descriptions, user bios, comment previews"
+      },
+      "body": {
+        "size": "1rem",
+        "line_height": "1.5rem",
+        "weight": "400",
+        "letter_spacing": "0",
+        "usage": "Primary task details, full alert descriptions, form inputs"
+      },
+      "subtitle": {
+        "size": "1.125rem",
+        "line_height": "1.625rem",
+        "weight": "600",
+        "letter_spacing": "-0.005em",
+        "usage": "Section headers, card primary titles, modal headings"
+      },
+      "title": {
+        "size": "1.375rem",
+        "line_height": "1.75rem",
+        "weight": "600",
+        "letter_spacing": "-0.01em",
+        "usage": "Screen titles, detail sheet headings, profile names"
+      },
+      "display": {
+        "size": "1.75rem",
+        "line_height": "2.125rem",
+        "weight": "700",
+        "letter_spacing": "-0.015em",
+        "usage": "Home greeting hero, earnings numeric totals (tabular figures)"
+      }
+    },
+    "rules": {
+      "amounts_and_dates": "Never use monospace for currency (₹) or timestamps. Use Manrope with tabular figures (font-variant-numeric: tabular-nums) right-aligned in data tables and badge clusters.",
+      "code_id_roles": "Monospace (JetBrains Mono) is strictly reserved for machine artifacts like UPI transaction reference numbers, post IDs, and system hash tokens."
+    }
+  },
+  "color_system": {
+    "mode": "light_first_with_calibrated_dark_surfaces",
+    "light": {
+      "bg_canvas": "oklch(0.978 0.008 82)",
+      "bg_surface": "oklch(0.995 0.004 80)",
+      "bg_surface_raised": "oklch(1.0 0 0)",
+      "bg_surface_subtle": "oklch(0.955 0.010 80)",
+      "text_primary": "oklch(0.22 0.025 50)",
+      "text_secondary": "oklch(0.46 0.030 55)",
+      "text_tertiary": "oklch(0.62 0.020 60)",
+      "border_subtle": "oklch(0.90 0.012 75)",
+      "border_strong": "oklch(0.78 0.025 70)",
+      "brand_primary": "oklch(0.56 0.150 48)",
+      "brand_primary_hover": "oklch(0.50 0.140 46)",
+      "brand_primary_surface": "oklch(0.96 0.022 55)",
+      "brand_secondary": "oklch(0.48 0.098 165)",
+      "brand_secondary_surface": "oklch(0.96 0.028 165)",
+      "status_urgent": "oklch(0.55 0.195 28)",
+      "status_urgent_surface": "oklch(0.96 0.018 28)",
+      "status_warning": "oklch(0.65 0.138 70)",
+      "status_warning_surface": "oklch(0.96 0.030 75)",
+      "status_success": "oklch(0.52 0.125 155)",
+      "status_success_surface": "oklch(0.96 0.030 155)",
+      "status_info": "oklch(0.54 0.120 240)",
+      "status_info_surface": "oklch(0.96 0.020 240)",
+      "focus_ring": "oklch(0.56 0.150 48)"
+    },
+    "dark": {
+      "bg_canvas": "oklch(0.14 0.015 50)",
+      "bg_surface": "oklch(0.19 0.018 50)",
+      "bg_surface_raised": "oklch(0.24 0.020 50)",
+      "bg_surface_subtle": "oklch(0.17 0.015 50)",
+      "text_primary": "oklch(0.96 0.008 75)",
+      "text_secondary": "oklch(0.78 0.015 70)",
+      "text_tertiary": "oklch(0.60 0.015 65)",
+      "border_subtle": "oklch(0.28 0.020 50)",
+      "border_strong": "oklch(0.38 0.025 50)",
+      "brand_primary": "oklch(0.68 0.160 50)",
+      "brand_primary_hover": "oklch(0.72 0.150 50)",
+      "brand_primary_surface": "oklch(0.25 0.050 50)",
+      "brand_secondary": "oklch(0.64 0.120 165)",
+      "brand_secondary_surface": "oklch(0.24 0.040 165)",
+      "status_urgent": "oklch(0.68 0.190 28)",
+      "status_urgent_surface": "oklch(0.26 0.060 28)",
+      "status_warning": "oklch(0.74 0.150 72)",
+      "status_warning_surface": "oklch(0.26 0.050 72)",
+      "status_success": "oklch(0.68 0.130 155)",
+      "status_success_surface": "oklch(0.25 0.040 155)",
+      "status_info": "oklch(0.68 0.120 240)",
+      "status_info_surface": "oklch(0.25 0.040 240)",
+      "focus_ring": "oklch(0.68 0.160 50)"
+    }
+  },
+  "spacing_and_radii": {
+    "spacing_scale": {
+      "xxs": "0.25rem",
+      "xs": "0.5rem",
+      "sm": "0.75rem",
+      "md": "1rem",
+      "lg": "1.25rem",
+      "xl": "1.5rem",
+      "xxl": "2rem"
+    },
+    "radii": {
+      "chip": "9999px",
+      "badge": "0.375rem",
+      "input": "0.625rem",
+      "card": "0.875rem",
+      "modal": "1.125rem",
+      "sheet": "1.25rem"
+    },
+    "elevation": {
+      "card": "0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)",
+      "floating_action": "0 8px 24px -4px rgba(184, 75, 41, 0.25), 0 4px 8px -2px rgba(0, 0, 0, 0.08)",
+      "bottom_sheet": "0 -8px 32px 0 rgba(0, 0, 0, 0.12)"
+    }
+  },
+  "view_hierarchy_and_flows": {
+    "navigation_structure": {
+      "mobile": "Fixed bottom navigation bar with 5 items: Home, Alerts, Tasks, Post (+ action button), Profile. Contextual top header displays city selector, quick PIN filter, search, and direct Messages inbox badge with unread count.",
+      "desktop": "Clean top horizontal bar with brand mark, city selector, navigation pill links (Feed, Lost/Found, Tasks, Directory, Messages, Admin), and primary 'Post Alert / Task' CTA button."
+    },
+    "views": [
+      {
+        "id": "view_home_feed",
+        "name": "Unified Community Feed",
+        "actor": "All users and guest visitors",
+        "purpose": "Quickly scan neighborhood pet alerts, urgent rescues, and care opportunities across the user's city and locality.",
+        "key_elements": [
+          "City selector drop-down (Mumbai, Bengaluru, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata, Nashik) with optional 6-digit PIN code or locality filter",
+          "Top category tab pills: All Posts, Lost / Found / Foster, Pet Care Tasks, Rescue Tasks",
+          "Urgent / Featured pinned carousel for time-critical alerts",
+          "Feed cards featuring multi-photo swipe carousel, inline playable video, status pill (Lost, Found, Foster, Open, Claimed, Completed), Indian rupee amount badge if offered (e.g. ₹500 reward), and verified poster badge",
+          "Direct action triggers: Call / WhatsApp / In-App Message (honoring poster privacy), Quick Claim button for rescuers, and Share to WhatsApp link"
+        ],
+        "responsive_behavior": "On mobile, single-column full-width feed with sticky category tabs. On desktop, centered 720px primary feed flanked by a right-hand quick directory preview and earnings/stats summary."
+      },
+      {
+        "id": "view_alerts_board",
+        "name": "Lost, Found & Foster Board (Module A)",
+        "actor": "Pet parents searching for missing pets; citizens reporting found strays; foster coordinators",
+        "purpose": "Triage missing animal sightings, match found animals, and coordinate temporary foster shelters.",
+        "key_elements": [
+          "Secondary sub-filter chips: All Alerts, Lost Pets, Found Strays, Needs Foster, Resolved Only",
+          "Alert card with prominent animal photo/video, species, breed, color, last seen location, date/time, and urgency tag ('Urgent Missing')",
+          "Detail view modal/page featuring: rich story description, medical/dietary notes, sighting comments thread with photo/video upload, Call/WhatsApp or In-App Inquiry block based on privacy rules, and poster's 'Mark Resolved' toggle"
+        ],
+        "responsive_behavior": "Mobile displays full-screen detail view with sticky bottom contact bar. Desktop opens detail modal with media viewer on left and sighting comments/history on right."
+      },
+      {
+        "id": "view_tasks_hub",
+        "name": "Care & Rescue Task Hub (Module B)",
+        "actor": "Animal Rescuers, Care Helpers, Pet Parents",
+        "purpose": "Post, discover, filter, and claim tasks ranging from daily pet sitting to high-stakes street rescues.",
+        "key_elements": [
+          "Filter by Category: Pet Care (Board My Pet, Pet Sitting, Grooming, Vet Transport) vs Rescue & Specialist (Bird, Snake, Trapped, Injured, Animal Communication, Foster, Supplies)",
+          "Safety Warning Banner automatically injected on Snake Rescue, Trapped Animal, and Injured Animal tasks: 'Safety First: Do not handle wildlife without certified training or rescue equipment. Ensure personal safety before approaching.'",
+          "Task status pills: Open (Green) -> Claimed (Amber) -> Proof Submitted (Blue) -> Completed (Palm Green)",
+          "Prominent Claim Task CTA for rescuers/helpers with instant confirmation dialog",
+          "Poster claim management: poster can see assigned helper's profile/ratings and release the claim if unfulfilled"
+        ],
+        "responsive_behavior": "Mobile cards feature prominent status chips and thumb-friendly claim buttons. Desktop displays a clean grid with safety callouts clearly delineated."
+      },
+      {
+        "id": "view_proof_submission",
+        "name": "Rescue Proof & Session Summary (Module C)",
+        "actor": "Claiming Rescuer or Specialist Helper",
+        "purpose": "Submit verifiable video proof of rescue or structured consultation summary to complete tasks and request honorarium payout.",
+        "key_elements": [
+          "Physical rescue mode: Drag-and-drop video upload (MP4/WebM up to 50MB) or external link (YouTube/Google Drive), completion notes, animal intake/release status, and vet handover report",
+          "Animal communication mode: Structured summary form fields (Observed Behavior, Emotional State, Core Concerns, Recommended Next Steps, Follow-up Advice) with optional voice note/photo attachment",
+          "Preview submission card showing 'Under Admin Review' state with timestamp and expected ₹ honorarium"
+        ],
+        "responsive_behavior": "Mobile allows direct device camera recording or file selection with upload progress indicator. Desktop supports high-res video preview."
+      },
+      {
+        "id": "view_post_creation",
+        "name": "Unified Post Creator",
+        "actor": "Pet Parents, Rescuers, Care Helpers",
+        "purpose": "Publish a new Lost/Found/Foster alert or Care/Rescue task with minimal cognitive overhead in under 60 seconds.",
+        "key_elements": [
+          "Type selector: 'Emergency Alert' (Lost / Found / Foster) or 'Care / Rescue Task'",
+          "Animal Details: species, breed/mix, age/size, name (if known)",
+          "Media uploader: up to 6 photos + 1 video file or Drive/YouTube link",
+          "Location picker: City drop-down + Locality / PIN code field",
+          "Timing & Compensation: Urgency toggle, date/duration, optional reward or payout in ₹",
+          "Contact Privacy Setting Toggle: 'Show publicly on this post', 'Show only to logged-in/verified users', or 'Hide phone number (In-App messages only)'"
+        ],
+        "responsive_behavior": "Mobile opens as a full-screen bottom sheet with step progression. Desktop opens as a centered modal with live post preview."
+      },
+      {
+        "id": "view_messages_inbox",
+        "name": "In-App Messages & Inquiries",
+        "actor": "All registered users",
+        "purpose": "Direct peer-to-peer communication regarding specific posts while respecting contact privacy.",
+        "key_elements": [
+          "Thread list with post thumbnail context, user avatar, last message snippet, timestamp, and unread dot",
+          "Chat conversation window anchored with post context banner at top (Post title, status, View Post link)",
+          "Rich message composer with image attachment and quick action suggestions ('Is this animal still available?', 'I have a sighting update')"
+        ],
+        "responsive_behavior": "Mobile uses push-view navigation from inbox list to active conversation. Desktop uses side-by-side split view (inbox left, chat right)."
+      },
+      {
+        "id": "view_directory",
+        "name": "Local Vets, Groomers & Boarding Directory",
+        "actor": "All users and guests",
+        "purpose": "Discover vetted pet healthcare, emergency clinics, boarders, and groomers across Indian cities.",
+        "key_elements": [
+          "Category filters: All, Emergency Vets 24/7, General Clinics, Boarding & Daycare, Grooming Salons, Ambulance Services",
+          "City & neighborhood selector",
+          "Directory cards: Name, Verified Badge, Emergency Tag (24/7), Address/PIN, Direct Call button, WhatsApp button, and Directions link",
+          "Admin 'Add Directory Listing' trigger for authorized moderators"
+        ],
+        "responsive_behavior": "Mobile card list with immediate tap-to-call action. Desktop 2-column card grid with map/address badges."
+      },
+      {
+        "id": "view_profile_and_earnings",
+        "name": "User Profile & Rescuer Earnings Dashboard",
+        "actor": "Signed-in user (Pet Parent, Rescuer, Helper)",
+        "purpose": "Manage identity, contact privacy preferences, specialty tags, and track rescue video payouts.",
+        "key_elements": [
+          "Header: User Avatar, Name, Role Chip (Pet Parent, Rescuer, Care Helper), City/Locality, Verified Citizen/Rescuer Badge",
+          "Privacy Settings Card: Global contact visibility setting with clear explanation",
+          "Specialty Tags: e.g., 'Snake & Wildlife Trained', 'Canine First Aid', 'Avian Care', 'Animal Communication'",
+          "Stats counter: Helps Completed, Alerts Posted, Active Claims",
+          "Rescue Video Earnings Card (for Rescuers/Helpers): Three-tier numeric tally with tabular Indian Rupee figures: 'Pending Approval' (₹), 'Approved / Payable' (₹), and 'Paid' (₹)",
+          "Detailed earnings ledger: list of approved tasks with proof video thumbnail, payout amount, approval date, and payout status (e.g. 'Paid via UPI ref #UPI8391029')"
+        ],
+        "responsive_behavior": "Clean single-column mobile layout. Desktop separates profile overview on the left with the financial ledger on the right."
+      },
+      {
+        "id": "view_admin_panel",
+        "name": "Admin & Moderator Panel",
+        "actor": "Admins and appointed community moderators",
+        "purpose": "Review video proofs, authorize payouts, verify users, manage specialty badges, and moderate posts.",
+        "key_elements": [
+          "Admin sub-navigation tabs: Review Queue (Proofs & Summaries), Payouts Ledger, User Verification, Posts & Tasks Moderation, Directory Management",
+          "Review Queue: Side-by-side proof video player, rescuer notes, task background, and action buttons: 'Approve & Confirm ₹ Payout' or 'Reject with Reason'",
+          "Payouts Ledger: List of 'Approved / Payable' items with rescuer UPI/phone info, 'Mark as Paid' modal with UPI transaction reference input, and completed audit trail",
+          "User Verification: Review rescuer credentials, grant 'Verified Rescuer' badge, assign specialty tags",
+          "Post Moderation: Toggle 'Featured' flag on critical alerts, edit urgency, or unpublish violated posts"
+        ],
+        "responsive_behavior": "Mobile provides stacked queue review cards with sticky action buttons. Desktop provides high-density operational data tables with side preview pane."
+      }
+    ]
+  },
+  "states_and_feedback": {
+    "loading_states": {
+      "feed": "Warm skeleton pulse cards matching exact feed card geometry to prevent layout shift.",
+      "video_upload": "Linear progress bar indicating upload percentage (0-100%) and file size validation (max 50MB).",
+      "action_triggers": "Button text replaced with a spinner and disabled state while async claim/resolve requests process."
+    },
+    "empty_states": {
+      "feed": {
+        "title": "No alerts found in this locality",
+        "description": "Try expanding your filter to all neighborhoods in your city or check back soon.",
+        "action": "Clear Filters"
+      },
+      "messages": {
+        "title": "No inquiries yet",
+        "description": "When you message someone about a lost pet or claim a task, your conversation will appear here.",
+        "action": "Browse Community Feed"
+      },
+      "earnings": {
+        "title": "No rescue payouts recorded yet",
+        "description": "Claim active rescue tasks, upload video proof of assistance, and receive honorarium payouts once approved by moderators.",
+        "action": "Explore Rescue Tasks"
+      }
+    },
+    "validation_and_errors": {
+      "contact_privacy": "Explicit warning badge: 'When set to Hide, people will contact you exclusively through PetPrem In-App Messages. Your phone number is never exposed in API payloads.'",
+      "safety_acknowledgement": "For Snake Rescue and Trapped Wildlife, rescuers must confirm the safety checklist before claiming the task.",
+      "file_upload_limit": "Files exceeding 50MB show actionable toast: 'Video file exceeds 50MB. Please select a shorter clip or paste a Google Drive/YouTube link instead.'"
+    }
+  },
+  "interaction_and_motion": {
+    "principles": {
+      "predictability": "Immediate visual feedback on all taps; interactive elements respond within 100ms.",
+      "fluidity": "Mobile transitions mimic native app sheets using spring-based drawer dismissals and smooth tab crossfades.",
+      "reduced_motion": "When prefers-reduced-motion is detected, transitions default to instant opacity crossfades without transforms."
+    },
+    "key_transitions": {
+      "tab_switch": "Instant tab bar active indicator glide with 150ms opacity fade for feed content.",
+      "post_modal": "Slide-up bottom sheet on mobile (<768px) with touch drag-to-dismiss handle; centered scale-in modal on desktop.",
+      "claim_task": "Optimistic status chip transition with celebratory micro-badge animation and immediate toast confirmation."
+    }
+  },
+  "localization_and_indian_conventions": {
+    "currency_format": "Indian Rupee (₹) with standard Indian numbering grouping (e.g. ₹500, ₹1,200, ₹15,000, ₹1,50,000) using tabular figures.",
+    "phone_and_messaging": "Direct WhatsApp integration with pre-filled greeting message: 'Hi, I saw your post on PetPrem regarding [Animal Name / Task]...' Tap-to-call initiates tel: links directly on mobile devices.",
+    "date_and_time": "Indian Standard Time (IST) relative timestamps (e.g., '12 mins ago', 'Today at 3:30 PM', 'Yesterday') formatted with clear month names (e.g. '18 Nov 2025') avoiding US mm/dd ambiguity."
+  }
+}

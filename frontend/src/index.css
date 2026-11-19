@@ -1,75 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
-}
-
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --canvas: 0.978 0.008 82;
+        --surface: 0.995 0.004 80;
+        --subtle: 0.955 0.010 80;
+        --ink: 0.22 0.025 50;
+        --ink2: 0.46 0.030 55;
+        --ink3: 0.62 0.020 60;
+        --line: 0.90 0.012 75;
+        --line-strong: 0.78 0.025 70;
+        --brand: 0.56 0.150 48;
+        --brand-hover: 0.50 0.140 46;
+        --brand-soft: 0.96 0.022 55;
+        --palm: 0.48 0.098 165;
+        --palm-soft: 0.96 0.028 165;
+        --urgent: 0.55 0.195 28;
+        --urgent-soft: 0.96 0.018 28;
+        --warn: 0.58 0.130 70;
+        --warn-soft: 0.96 0.030 75;
+        --ok: 0.52 0.125 155;
+        --ok-soft: 0.96 0.030 155;
+        --info: 0.54 0.120 240;
+        --info-soft: 0.96 0.020 240;
+
+        --background: 40 33% 97%;
+        --foreground: 25 30% 15%;
+        --card: 40 40% 99%;
+        --card-foreground: 25 30% 15%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
+        --popover-foreground: 25 30% 15%;
+        --primary: 20 62% 44%;
+        --primary-foreground: 40 40% 98%;
+        --secondary: 38 28% 93%;
+        --secondary-foreground: 25 30% 15%;
+        --muted: 38 28% 93%;
+        --muted-foreground: 28 14% 40%;
+        --accent: 25 60% 95%;
+        --accent-foreground: 20 62% 30%;
+        --destructive: 5 70% 48%;
         --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --border: 35 22% 87%;
+        --input: 35 22% 84%;
+        --ring: 20 62% 44%;
+        --radius: 0.875rem;
     }
 }
 
@@ -78,38 +56,29 @@ code {
         @apply border-border;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-canvas text-ink;
+        font-family: 'Manrope', ui-sans-serif, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+    }
+    ::selection {
+        background: oklch(var(--brand) / 0.2);
     }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
-
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
+@layer utilities {
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .shadow-card { box-shadow: 0 1px 3px 0 rgba(0,0,0,.06), 0 1px 2px -1px rgba(0,0,0,.04); }
+    .shadow-fab { box-shadow: 0 8px 24px -4px rgba(184,75,41,.35), 0 4px 8px -2px rgba(0,0,0,.08); }
+    .rich ul { list-style: disc; padding-left: 1.25rem; margin: .35rem 0; }
+    .rich p + p { margin-top: .5rem; }
+    .fade-up { animation: fadeUp .35s ease-out both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } }
 }
+
+[data-debug-wrapper="true"] { display: contents !important; }
