@@ -26,7 +26,14 @@ See problem statement; payouts are tracked in-app and sent manually (no money mo
 - All MVP features above: auth (Google/email/guest), onboarding & profile with privacy, alerts, tasks, claim/release, proof & communication summaries, admin review/approve/reject/paid, earnings, messaging with unread count, comments w/ media, directory with admin CRUD, admin users/posts moderation, sample content for all 8 cities (labelled "Sample").
 - Fixes after testing: hidden-visibility authors never expose numbers; login lockout keyed on email; claim safety checkbox resets on reopen.
 
+## Implemented (2026-11-19, iteration 2) — Admin Master Data
+- `master_data` collection (task_category / alert_type / city+areas / specialty_tag / directory_category) seeded from defaults; GET /api/master, admin-only POST/PUT /api/admin/master (switch off instead of delete).
+- All pickers and backend validation driven by active master data; task category meta: group, completion (video/summary/note), safety banner.
+- Admin > Users "Add member" (POST /api/admin/users) with temporary password; Admin > Posts "Create alert or task".
+- Fixes: Master Data section kept in URL, all tags suggested in Users tag editor, moderators fall back to Review tab.
+
 ## Prioritized backlog
+- P1 (from iteration 2): partial meta update for categories; old posts keep old group if category group changes; users in a switched-off city can't save profile; pin autofill when pin already filled; city select placeholder; desktop header wraps for staff.
 - P1: CORS restricted to frontend origin; block comments/messages on removed posts; validate uploaded media paths belong to uploader; directory delete 404 on unknown id; JWT revocation on logout; unread badge refresh inside thread; delete confirmation for listings; scroll-to-top after onboarding.
 - P2 (Phase 2): Razorpay featured listings / sponsored rescue funds; phone OTP; ratings & reviews.
 - P3: WhatsApp/SMS/push alerts, map view, more cities, Hindi/regional languages, Razorpay payouts.

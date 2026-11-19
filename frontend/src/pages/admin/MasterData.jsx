@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -123,7 +124,9 @@ function ItemRow({ d, type, onEdit, onToggle }) {
 
 export function MasterDataTab() {
   const qc = useQueryClient();
-  const [section, setSection] = useState("task_category");
+  const [params, setParams] = useSearchParams();
+  const section = params.get("section") || "task_category";
+  const setSection = (s) => setParams({ tab: "master", section: s }, { replace: true });
   const [dlg, setDlg] = useState(null);
   const { data } = useQuery({ queryKey: ["master-admin"], queryFn: () => api.get("/master").then((r) => r.data) });
   const reload = () => { qc.invalidateQueries({ queryKey: ["master-admin"] }); qc.invalidateQueries({ queryKey: ["master"] }); };

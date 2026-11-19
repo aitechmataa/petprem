@@ -1,0 +1,43 @@
+{
+  "summary": "Tested Admin Master Data module + Add Member + RBAC end-to-end (backend pytest 12/12 new + 17/17 regression; UI Playwright flows as admin, pet parent, rescuer, care helper, admin-created member, moderator, new registrant). Every requested feature works: 5 sections list the seeded defaults (11/3/8/6/4); a new task category (rescue/video/safety) shows in Create Post under Rescue & Specialist, in the Tasks category filter and on post detail with the safety banner; the claim dialog needs the safety checkbox; a video category won't submit without a video; a summary category shows the structured summary form; switching off Grooming hides it from Create Post and the filter and makes POST return 400 while existing posts keep the label; editing a label shows on existing posts; a new city with an area appears in the header, onboarding and post location, the area is suggested and the pin fills in; renaming a city or tag returns 400 (the name field is disabled in the UI) but switching off works; new tag shows in the Add member dialog; new directory category shows in the Directory tabs and the Add listing dialog; Add member creates a verified rescuer who can log in, lands on home and can claim; moderator has no Master Data tab and gets 403 on master/users writes, a regular user gets 403 and a guest gets 401; the Posts tab 'Create alert or task' button opens /post. Regression on feed, alerts, tasks and directory passed. Found 1 medium UX bug and 4 minor issues (below).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/admin/master/{id} (meta)", "issue": "clean_meta needs the full meta for a task_category. A partial update like {meta:{safety:true}} returns 400 because group and completion are missing. The UI always sends the full meta, so this only affects API callers."},
+      {"endpoint": "POST /api/posts (group)", "issue": "The post's group is copied from the category when the post is created. If an admin later changes a category's group, old posts stay under the old Pet Care / Rescue tab."},
+      {"endpoint": "PUT /api/users/me", "issue": "validate_location only accepts active cities. Once a city is switched off, its users can't save any profile change until they pick another city."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MasterDataTab (App.js MasterGate)", "issue": "Each save or toggle invalidates ['master']. MasterGate is keyed by dataUpdatedAt, so the whole app remounts and the section resets to 'Task Categories'. Confirmed: after saving a city in 'Cities & Areas', the view jumped back to Task Categories. Admins lose their place after every edit in the other 4 sections. Fix: keep the section in the URL (e.g. ?tab=master&section=city) or apply master data without remounting the whole tree.", "selector": "[data-testid=master-sections-city]", "priority": "MEDIUM"},
+      {"component": "Admin UsersTab TagEditor", "issue": "SPECIALTY_SUGGESTIONS is cut to .slice(0,3). A tag added in Master Data (sort 100) is never offered in the Users tag editor; only 'Snake / Wildlife Trained', 'Animal Communication' and 'Bird Rescue' showed. The Add member dialog does show it. So the request 'new tag shows as suggestion in Users tag editor' fails.", "selector": "[data-testid^=admin-user-] button.border-dashed", "priority": "LOW"},
+      {"component": "Admin page ?tab=master as moderator", "issue": "A moderator sees no tab selected and an empty card. It should fall back to the 'review' tab.", "selector": "[data-testid=admin-page]", "priority": "LOW"},
+      {"component": "LocationFields pin autofill", "issue": "The pin only fills in when the pin field is empty. In Create Post the pin is prefilled from the profile (411038), so switching to TEST_Nagpur and choosing Dharampeth kept 411038, a pin from another city.", "selector": "[data-testid=post-location-pincode]", "priority": "LOW"},
+      {"component": "CitySelect (onboarding)", "issue": "With no city chosen, value || 'all' gives a blank trigger instead of the 'Choose city' placeholder when allowAll is false.", "selector": "[data-testid=profile-location-city]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop header (staff with Admin link)", "issues": ["At 1920px, logged in as a moderator, the 'Lost / Found' nav link and the 'Post Alert / Task' button wrap onto 2 lines. The header container is too narrow once Admin, the city select and the user name are all present."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_master_data.py", "/app/backend/tests/test_petprem_api.py", "/app/test_reports/pytest/pytest_master.xml", "/app/test_reports/pytest/pytest_regression.xml"],
+  "action_items": [
+    "Keep the Master Data section selection across the MasterGate remount (URL param or no remount)",
+    "Show all (or all unused) SPECIALTY_SUGGESTIONS in the Users TagEditor, not just the first 3, so master-data tags are offered",
+    "Fall back to the 'review' tab when a non-admin opens /admin?tab=master",
+    "Optional: overwrite the pin when a known area is picked after a city change; show the 'Choose city' placeholder; accept partial task_category meta updates by merging with the existing meta"
+  ],
+  "critical_code_review_comments": [
+    "App.js MasterGate: Fragment key={dataUpdatedAt} remounts the whole router, so all local state (dialogs, filters, Master Data section, unsaved forms in other tabs) is lost on every master refetch",
+    "constants.js applyMaster mutates module-level objects and relies on that remount; any memoised component that holds these values could show stale lists",
+    "master.py edit_master: clean_meta replaces the meta and doesn't merge with the existing one",
+    "No admin UI to reorder entries apart from the numeric 'Display order' field. Fine for an MVP."
+  ],
+  "updated_files": ["/app/backend/tests/test_master_data.py (new)"],
+  "success_rate": {"backend": "100% (29/29)", "frontend": "~93% (all requested flows pass; Users tag editor suggestion requirement fails)"},
+  "seed_data_creation": "Test users and posts were created with TEST_/test_ prefixes and deleted by id via cleanup_test_data.py (13 users, 17 posts, 2 listings, related submissions, comments and threads). Master data entries can't be hard-deleted, so mine are all switched OFF: task_category md_bc8587e4ecbc, md_f487080dc709, md_9844ebed27fa, md_f73e8da62b73; alert_type md_aa05e56fa8ed; city md_719807fbffd2 (TEST_Nagpur), md_5dece03f1e92; specialty_tag md_6d77bc8ad523, md_dcc2b1f95690; directory_category md_bdf4d82f9e56, md_b42e6877310e. E1's own 'TEST Cattle Rescue' (md_f79c7d689ccb, still active) and test_rescuer_md@example.com were left untouched. Grooming was switched off and back on; all defaults are active.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend/tests && REACT_APP_BACKEND_URL=... python -m pytest test_master_data.py test_petprem_api.py -n 0. The tests record created ids in /tmp/petprem_test_ids.json (users/posts/directory) and /tmp/petprem_master_ids.json (master items). Clean up with python /app/backend/tests/cleanup_test_data.py, then switch off the TEST_ master entries via PUT /api/admin/master/{id} {active:false}. Master row testid is master-row-<key with non-alphanumerics replaced by '-'>. Toggle/edit testids are master-active-<item_id> and master-edit-<item_id>. ui_setup.py creates parent/rescuer/helper test users (password Test@1234)."
+}

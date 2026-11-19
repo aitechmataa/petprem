@@ -120,7 +120,7 @@ function TagEditor({ tags, onSave, testid }) {
         ))}
       </div>
       <div className="flex gap-1.5 flex-wrap">
-        {SPECIALTY_SUGGESTIONS.filter((s) => !tags.includes(s)).slice(0, 3).map((s) => (
+        {SPECIALTY_SUGGESTIONS.filter((s) => !tags.includes(s)).map((s) => (
           <button key={s} type="button" onClick={() => add(s)} className="text-xs rounded-full border border-dashed border-line-strong px-2 py-0.5 text-ink2"><Plus className="w-3 h-3 inline" /> {s}</button>
         ))}
       </div>
@@ -226,10 +226,10 @@ const TABS = [
 export default function Admin() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") || "review";
-  const setTab = (t) => setParams({ tab: t }, { replace: true });
   const tabs = TABS.filter((t) => !t.adminOnly || user.is_admin);
+  const tab = tabs.some((t) => t.value === params.get("tab")) ? params.get("tab") : "review";
   const { data: stats, refetch } = useQuery({ queryKey: ["adm-stats"], queryFn: () => api.get("/admin/stats").then((r) => r.data) });
+  const setTab = (t) => setParams({ tab: t }, { replace: true });
   const tiles = [["Pending reviews", stats?.pending_reviews ?? "–", "stat-pending"], ["Payable", stats ? inr(stats.payable_total) : "–", "stat-payable"], ["Members", stats?.users ?? "–", "stat-users"], ["Live posts", stats?.posts ?? "–", "stat-posts"]];
   return (
     <div className="max-w-4xl mx-auto space-y-5" data-testid="admin-page">
