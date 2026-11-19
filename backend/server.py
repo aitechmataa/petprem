@@ -16,7 +16,7 @@ from starlette.middleware.cors import CORSMiddleware
 from core import (
     ALERT_TYPES, APP_NAME, CITIES, PET_CARE, RESCUE, ROLES, VISIBILITY, area_filter, client, create_token, db,
     get_current_user, get_object, get_optional_user, hash_password, init_storage, is_staff, new_id, now_iso,
-    public_user, put_object, require_admin, require_staff, verify_password,
+    public_user, put_object, require_staff, verify_password,
 )
 from seed import seed_all
 
