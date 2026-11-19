@@ -14,11 +14,12 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 from starlette.middleware.cors import CORSMiddleware
 
 from core import (
-    ALERT_TYPES, APP_NAME, CITIES, PET_CARE, RESCUE, ROLES, VISIBILITY, area_filter, client, create_token, db,
+    APP_NAME, ROLES, VISIBILITY, area_filter, client, create_token, db,
     get_current_user, get_object, get_optional_user, hash_password, init_storage, is_staff, new_id, now_iso,
     public_user, put_object, require_staff, verify_password,
 )
 from seed import seed_all
+from master import active_keys, get_item, router as master_router
 
 logger = logging.getLogger("petprem")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -39,6 +40,8 @@ INDEXES = {
     "messages": [IndexModel([("thread_id", ASCENDING), ("created_at", ASCENDING)], name="thread_created")],
     "directory": [IndexModel([("listing_id", ASCENDING)], name="listing_id", unique=True)],
     "files": [IndexModel([("storage_path", ASCENDING)], name="storage_path")],
+    "master_data": [IndexModel([("type", ASCENDING), ("key", ASCENDING)], name="type_key", unique=True),
+                    IndexModel([("item_id", ASCENDING)], name="item_id", unique=True)],
 }
 
 
@@ -192,8 +195,8 @@ def clean_phone(v: str) -> str:
     return digits
 
 
-def validate_location(city, neighborhood, pincode):
-    if city not in CITIES:
+async def validate_location(city, neighborhood, pincode):
+    if city not in await active_keys("city"):
         raise HTTPException(400, "Please choose a supported city")
     pincode = (pincode or "").strip()
     if pincode and not re.fullmatch(r"\d{6}", pincode):
@@ -207,7 +210,7 @@ def validate_location(city, neighborhood, pincode):
 async def update_me(body: ProfileIn, user=Depends(get_current_user)):
     if body.role not in ROLES or body.contact_visibility not in VISIBILITY:
         raise HTTPException(400, "Invalid role or visibility")
-    nb, pin = validate_location(body.city, body.neighborhood, body.pincode)
+    nb, pin = await validate_location(body.city, body.neighborhood, body.pincode)
     upd = {
         "name": body.name.strip(), "city": body.city, "neighborhood": nb, "pincode": pin, "role": body.role,
         "phone": clean_phone(body.phone), "whatsapp": clean_phone(body.whatsapp),
@@ -377,7 +380,7 @@ async def create_post(body: PostIn, user=Depends(get_current_user)):
         raise HTTPException(400, "Invalid post type or urgency")
     if len(body.photos) > 6:
         raise HTTPException(400, "Up to 6 photos per post")
-    nb, pin = validate_location(body.city, body.neighborhood, body.pincode)
+    nb, pin = await validate_location(body.city, body.neighborhood, body.pincode)
     doc = {
         "post_id": new_id("post"), "kind": body.kind, "author_id": user["user_id"], "title": body.title.strip(),
         "description": body.description.strip(), "photos": body.photos, "video_file": body.video_file,
@@ -387,14 +390,15 @@ async def create_post(body: PostIn, user=Depends(get_current_user)):
         "comment_count": 0, "created_at": now_iso(), "updated_at": now_iso(),
     }
     if body.kind == "alert":
-        if body.alert_type not in ALERT_TYPES:
+        if body.alert_type not in await active_keys("alert_type"):
             raise HTTPException(400, "Choose an alert type")
         doc.update({"alert_type": body.alert_type, "status": "open"})
     else:
-        if body.category not in PET_CARE + RESCUE:
+        cat = await get_item("task_category", body.category or "")
+        if not cat or not cat["active"]:
             raise HTTPException(400, "Choose a task category")
         doc.update({
-            "category": body.category, "group": "pet_care" if body.category in PET_CARE else "rescue",
+            "category": body.category, "group": cat["meta"]["group"],
             "preferred_time": body.preferred_time.strip(), "duration": body.duration.strip(),
             "behavior_notes": body.behavior_notes.strip(), "reward_amount": body.reward_amount,
             "status": "open", "claimed_by": None, "claimed_at": None,
@@ -416,10 +420,10 @@ async def list_posts(request: Request, kind: str = "", tab: str = "all", city: s
         q.update({"kind": "task", "group": tab})
     if kind in ("alert", "task"):
         q["kind"] = kind
-    if city in CITIES:
+    if city:
         q["city"] = city
     q.update(area_filter(area))
-    if alert_type in ALERT_TYPES:
+    if alert_type:
         q["alert_type"] = alert_type
     if status:
         q["status"] = status
@@ -521,12 +525,14 @@ async def submit_proof(post_id: str, body: SubmissionIn, user=Depends(get_curren
     p = await get_post_or_404(post_id)
     if p["kind"] != "task" or p.get("claimed_by") != user["user_id"] or p["status"] != "claimed":
         raise HTTPException(403, "Only the assigned helper can submit for a claimed task")
-    is_comm = p["category"] == "animal_communication"
+    cat = await get_item("task_category", p["category"])
+    completion = cat["meta"]["completion"] if cat else ("video" if p["group"] == "rescue" else "note")
+    is_comm = completion == "summary"
     if is_comm:
         s = body.summary
         if not s or not s.observed_behavior.strip() or not s.suggestions.strip():
             raise HTTPException(400, "Add at least observed behaviour and suggestions")
-    elif p["group"] == "rescue" and not (body.video_file or body.video_link.strip()):
+    elif completion == "video" and not (body.video_file or body.video_link.strip()):
         raise HTTPException(400, "Upload a rescue proof video or add a video link")
     if not is_comm and not body.note.strip():
         raise HTTPException(400, "Add a short completion note")
@@ -659,7 +665,6 @@ async def send_message(thread_id: str, body: MessageIn, user=Depends(get_current
 
 
 # ---------------- Directory ----------------
-DIR_CATEGORIES = ["vet", "emergency_vet", "groomer", "boarding"]
 
 
 class ListingIn(BaseModel):
@@ -677,24 +682,24 @@ class ListingIn(BaseModel):
 @api.get("/directory")
 async def list_directory(city: str = "", category: str = "", area: str = ""):
     q = {"is_removed": {"$ne": True}}
-    if city in CITIES:
+    if city:
         q["city"] = city
-    if category in DIR_CATEGORIES:
+    if category:
         q["category"] = category
     q.update(area_filter(area))
     return await db.directory.find(q, {"_id": 0}).sort([("is_featured", -1), ("is_verified", -1), ("name", 1)]).to_list(300)
 
 
-def listing_doc(body: ListingIn):
-    if body.category not in DIR_CATEGORIES:
+async def listing_doc(body: ListingIn):
+    if body.category not in await active_keys("directory_category"):
         raise HTTPException(400, "Invalid category")
-    nb, pin = validate_location(body.city, body.neighborhood, body.pincode)
+    nb, pin = await validate_location(body.city, body.neighborhood, body.pincode)
     return {**body.model_dump(), "neighborhood": nb, "pincode": pin, "phone": clean_phone(body.phone)}
 
 
 @api.post("/directory")
 async def add_listing(body: ListingIn, user=Depends(require_staff)):
-    doc = {"listing_id": new_id("lst"), **listing_doc(body), "is_sample": False, "created_at": now_iso()}
+    doc = {"listing_id": new_id("lst"), **(await listing_doc(body)), "is_sample": False, "created_at": now_iso()}
     await db.directory.insert_one(doc)
     doc.pop("_id", None)
     return doc
@@ -702,7 +707,7 @@ async def add_listing(body: ListingIn, user=Depends(require_staff)):
 
 @api.put("/directory/{listing_id}")
 async def edit_listing(listing_id: str, body: ListingIn, user=Depends(require_staff)):
-    res = await db.directory.update_one({"listing_id": listing_id}, {"$set": listing_doc(body)})
+    res = await db.directory.update_one({"listing_id": listing_id}, {"$set": await listing_doc(body)})
     if not res.matched_count:
         raise HTTPException(404, "Listing not found")
     return await db.directory.find_one({"listing_id": listing_id}, {"_id": 0})
@@ -861,6 +866,7 @@ async def root():
 
 
 app.include_router(api)
+app.include_router(master_router)
 app.add_middleware(
     CORSMiddleware, allow_credentials=True, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
     allow_methods=["*"], allow_headers=["*"],

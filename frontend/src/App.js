@@ -1,4 +1,6 @@
 import "@/App.css";
+import { Fragment } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
@@ -18,6 +20,18 @@ import Messages from "@/pages/Messages";
 import Thread from "@/pages/Thread";
 import Directory from "@/pages/Directory";
 import Admin from "@/pages/Admin";
+import { api } from "@/lib/api";
+import { applyMaster } from "@/lib/constants";
+
+function MasterGate({ children }) {
+  const { data, dataUpdatedAt, isLoading } = useQuery({
+    queryKey: ["master"],
+    queryFn: () => api.get("/master").then((r) => { applyMaster(r.data); return r.data; }),
+    staleTime: Infinity,
+  });
+  if (isLoading && !data) return <FullLoader />;
+  return <Fragment key={dataUpdatedAt}>{children}</Fragment>;
+}
 
 function RequireAuth({ children, staff = false }) {
   const { user } = useAuth();
@@ -58,7 +72,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRouter />
+        <MasterGate>
+          <AppRouter />
+        </MasterGate>
         <Toaster position="top-center" richColors />
       </AuthProvider>
     </BrowserRouter>

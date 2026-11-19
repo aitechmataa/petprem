@@ -2,9 +2,8 @@ import { useState } from "react";
 import { AreaInput, ChipTabs, FeedPage, FilterSelect } from "@/components/FeedPage";
 import { ALERT_TYPES } from "@/lib/constants";
 
-const TYPES = [{ value: "", label: "All alerts" }, ...Object.entries(ALERT_TYPES).map(([value, label]) => ({ value, label }))];
-
 export default function Alerts() {
+  const TYPES = [{ value: "", label: "All alerts" }, ...Object.entries(ALERT_TYPES).map(([value, label]) => ({ value, label }))];
   const [type, setType] = useState("");
   const [status, setStatus] = useState("open");
   const [area, setArea] = useState("");

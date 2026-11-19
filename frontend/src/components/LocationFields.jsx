@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CITIES } from "@/lib/constants";
+import { CITIES, CITY_AREAS } from "@/lib/constants";
 
 export function CitySelect({ value, onChange, allowAll = false, testid = "city-select", className = "" }) {
   return (
@@ -28,7 +28,14 @@ export function LocationFields({ value, onChange, testid = "location" }) {
       <div className="grid grid-cols-[1fr_120px] gap-3">
         <div className="space-y-1.5">
           <Label>Neighborhood</Label>
-          <Input value={value.neighborhood} onChange={set("neighborhood")} placeholder="e.g. Bandra West" data-testid={`${testid}-neighborhood`} />
+          <Input value={value.neighborhood} list={`${testid}-areas`} placeholder="e.g. Bandra West" data-testid={`${testid}-neighborhood`}
+            onChange={(e) => {
+              const hit = (CITY_AREAS[value.city] || []).find((a) => a.name === e.target.value);
+              onChange({ ...value, neighborhood: e.target.value, pincode: hit?.pincode && !value.pincode ? hit.pincode : value.pincode });
+            }} />
+          <datalist id={`${testid}-areas`}>
+            {(CITY_AREAS[value.city] || []).map((a) => <option key={a.name} value={a.name}>{a.pincode}</option>)}
+          </datalist>
         </div>
         <div className="space-y-1.5">
           <Label>Pin Code</Label>

@@ -8,7 +8,7 @@ import { Chip } from "@/components/Bits";
 import { VideoBlock } from "@/components/Media";
 import { AttachmentUploader, MediaUploader } from "@/components/MediaUploader";
 import { api, errMsg, mediaUrl } from "@/lib/api";
-import { formatDateTime, inr } from "@/lib/constants";
+import { COMPLETION, formatDateTime, inr } from "@/lib/constants";
 
 const SUMMARY_FIELDS = [
   ["observed_behavior", "Observed behaviour *"],
@@ -19,7 +19,8 @@ const SUMMARY_FIELDS = [
 ];
 
 export function SubmissionForm({ post, onDone }) {
-  const isComm = post.category === "animal_communication";
+  const completion = COMPLETION[post.category] || (post.group === "rescue" ? "video" : "note");
+  const isComm = completion === "summary";
   const [note, setNote] = useState("");
   const [media, setMedia] = useState({ photos: [], video_file: null, video_link: "" });
   const [summary, setSummary] = useState({ observed_behavior: "", emotional_state: "", concerns: "", suggestions: "", follow_up: "" });
@@ -46,7 +47,7 @@ export function SubmissionForm({ post, onDone }) {
     <div className="rounded-2xl border-2 border-info/30 bg-info-soft/50 p-4 space-y-4" data-testid="submission-form">
       <div>
         <p className="font-bold text-ink flex items-center gap-2"><Upload className="w-4 h-4 text-info" />{isComm ? "Submit session summary" : "Submit rescue proof"}</p>
-        <p className="text-sm text-ink2 mt-0.5">{isComm ? "Share a structured summary of the communication / behaviour session." : post.group === "rescue" ? "Upload a proof video (or link) and a short completion note. An admin will review it." : "Add a completion note and, optionally, a photo or video."}</p>
+        <p className="text-sm text-ink2 mt-0.5">{isComm ? "Share a structured summary of the communication / behaviour session." : completion === "video" ? "Upload a proof video (or link) and a short completion note. An admin will review it." : "Add a completion note and, optionally, a photo or video."}</p>
       </div>
       {isComm ? (
         <>

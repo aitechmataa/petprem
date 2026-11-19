@@ -12,7 +12,7 @@ import { AreaInput, ChipTabs } from "@/components/FeedPage";
 import { LocationFields } from "@/components/LocationFields";
 import { useAuth } from "@/context/AuthContext";
 import { api, errMsg } from "@/lib/api";
-import { areaText, DIR_CATEGORIES } from "@/lib/constants";
+import { areaText, DIR_CATEGORIES, DIR_LABELS } from "@/lib/constants";
 
 const BLANK = { name: "", category: "vet", city: "", neighborhood: "", pincode: "", phone: "", address: "", is_verified: false, is_featured: false };
 
@@ -57,7 +57,7 @@ export function ListingCard({ d, onEdit, onDelete }) {
   return (
     <div className="rounded-2xl bg-surface border border-line p-4 space-y-2.5 fade-up" data-testid={`listing-${d.listing_id}`}>
       <div className="flex flex-wrap gap-1.5">
-        <Chip tone={d.category === "emergency_vet" ? "urgent" : "palm"}>{DIR_CATEGORIES[d.category]}</Chip>
+        <Chip tone={d.category === "emergency_vet" ? "urgent" : "palm"}>{DIR_LABELS[d.category]}</Chip>
         {d.is_featured && <FeaturedChip />}
         {d.is_sample && <SampleTag />}
       </div>

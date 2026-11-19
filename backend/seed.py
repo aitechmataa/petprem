@@ -1,7 +1,15 @@
 import os
 from datetime import datetime, timezone, timedelta
 
-from core import CITIES, PET_CARE, db, hash_password, new_id
+from core import CITIES, PET_CARE, RESCUE, SAFETY_CATEGORIES, db, hash_password, new_id
+
+LABELS = {
+    "board_my_pet": "Board My Pet (Travel)", "pet_sitting": "Pet Sitting / Seating", "grooming": "Grooming",
+    "vet_transport": "Vet Transport", "bird_rescue": "Bird Rescue", "snake_rescue": "Snake Rescue",
+    "trapped_animal": "Trapped Animal/Bird", "injured_animal": "Injured Animal/Bird",
+    "animal_communication": "Animal Communication", "short_term_foster": "Short-Term Foster", "supplies_drop": "Supplies Drop",
+}
+DEFAULT_TAGS = ["Snake / Wildlife Trained", "Animal Communication", "Bird Rescue", "Canine First Aid", "Foster Home", "Vet Transport"]
 
 AREAS = {
     "Mumbai": [("Bandra West", "400050"), ("Andheri East", "400069")],
@@ -172,6 +180,31 @@ async def seed_samples():
     await db.directory.insert_many(listings)
 
 
+def default_master():
+    rows = []
+    for i, k in enumerate(PET_CARE + RESCUE):
+        completion = "summary" if k == "animal_communication" else "video" if k in RESCUE else "note"
+        rows.append(("task_category", k, LABELS[k], i, {"group": "pet_care" if k in PET_CARE else "rescue", "completion": completion, "safety": k in SAFETY_CATEGORIES}))
+    for i, (k, l) in enumerate([("lost", "Lost Pet"), ("found", "Found Stray"), ("foster", "Needs Foster")]):
+        rows.append(("alert_type", k, l, i, {}))
+    for i, c in enumerate(CITIES):
+        rows.append(("city", c, c, i, {"areas": [{"name": n, "pincode": p} for n, p in AREAS[c]]}))
+    for i, t in enumerate(DEFAULT_TAGS):
+        rows.append(("specialty_tag", t, t, i, {}))
+    for i, (k, l) in enumerate([("vet", "Vet Clinic"), ("emergency_vet", "Emergency Vet 24/7"), ("groomer", "Groomer"), ("boarding", "Boarding & Daycare")]):
+        rows.append(("directory_category", k, l, i, {}))
+    return rows
+
+
+async def seed_master():
+    now = datetime.now(timezone.utc).isoformat()
+    for type_, key, label, sort, meta in default_master():
+        await db.master_data.update_one({"type": type_, "key": key}, {"$setOnInsert": {
+            "item_id": new_id("md"), "type": type_, "key": key, "label": label, "active": True, "sort": sort,
+            "meta": meta, "is_default": True, "created_at": now}}, upsert=True)
+
+
 async def seed_all():
+    await seed_master()
     await seed_admin()
     await seed_samples()

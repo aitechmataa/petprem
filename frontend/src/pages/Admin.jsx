@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Plus, Search, X } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,8 @@ import { Avatar, Chip, EmptyState, SampleTag, StatusChip, UserLine } from "@/com
 import { ChipTabs } from "@/components/FeedPage";
 import { SubmissionCard } from "@/components/Submission";
 import { ListingCard, ListingDialog } from "@/pages/Directory";
+import { MasterDataTab } from "@/pages/admin/MasterData";
+import { AddMemberDialog } from "@/pages/admin/AddMember";
 import { useAuth } from "@/context/AuthContext";
 import { api, errMsg } from "@/lib/api";
 import { areaText, CATEGORIES, inr, postLabel, ROLES, SPECIALTY_SUGGESTIONS } from "@/lib/constants";
@@ -133,12 +135,17 @@ function TagEditor({ tags, onSave, testid }) {
 function UsersTab() {
   const { user: me } = useAuth();
   const [q, setQ] = useState("");
+  const [adding, setAdding] = useState(false);
   const { data = [], refetch } = useList("adm-users", "/admin/users", { q });
   const patch = async (u, body) => {
     try { await api.patch(`/admin/users/${u.user_id}`, body); refetch(); } catch (e) { toast.error(errMsg(e)); }
   };
   return (
     <div className="space-y-4">
+      {me.is_admin && (
+        <Button onClick={() => setAdding(true)} className="rounded-full" data-testid="admin-add-member-btn"><Plus className="w-4 h-4 mr-1" />Add member (rescuer, helper, parent)</Button>
+      )}
+      <AddMemberDialog open={adding} onOpenChange={setAdding} onSaved={refetch} />
       <div className="relative"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink3" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or city" className="pl-9 h-10 bg-surface" data-testid="admin-users-search" /></div>
       {data.map((u) => (
@@ -167,11 +174,13 @@ function PostsTab() {
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const { data = [], refetch } = useList("adm-posts", "/admin/posts", { kind, q });
+  const navigate = useNavigate();
   const patch = async (p, body) => {
     try { await api.patch(`/admin/posts/${p.post_id}`, body); refetch(); } catch (e) { toast.error(errMsg(e)); }
   };
   return (
     <div className="space-y-4">
+      <Button onClick={() => navigate("/post")} className="rounded-full" data-testid="admin-create-post-btn"><Plus className="w-4 h-4 mr-1" />Create alert or task</Button>
       <ChipTabs options={[{ value: "", label: "All" }, { value: "alert", label: "Alerts" }, { value: "task", label: "Tasks" }]} value={kind} onChange={setKind} testid="admin-posts-tabs" />
       <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search titles" className="h-10 bg-surface" data-testid="admin-posts-search" />
       {data.map((p) => (
@@ -211,10 +220,15 @@ const TABS = [
   { value: "users", label: "Users" },
   { value: "posts", label: "Posts & Tasks" },
   { value: "directory", label: "Directory" },
+  { value: "master", label: "Master Data", adminOnly: true },
 ];
 
 export default function Admin() {
-  const [tab, setTab] = useState("review");
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "review";
+  const setTab = (t) => setParams({ tab: t }, { replace: true });
+  const tabs = TABS.filter((t) => !t.adminOnly || user.is_admin);
   const { data: stats, refetch } = useQuery({ queryKey: ["adm-stats"], queryFn: () => api.get("/admin/stats").then((r) => r.data) });
   const tiles = [["Pending reviews", stats?.pending_reviews ?? "–", "stat-pending"], ["Payable", stats ? inr(stats.payable_total) : "–", "stat-payable"], ["Members", stats?.users ?? "–", "stat-users"], ["Live posts", stats?.posts ?? "–", "stat-posts"]];
   return (
@@ -225,13 +239,14 @@ export default function Admin() {
           <div key={l} className="rounded-xl bg-surface border border-line p-3"><p className="text-xs font-semibold text-ink2">{l}</p><p className="text-xl font-extrabold tnum text-ink" data-testid={id}>{v}</p></div>
         ))}
       </div>
-      <ChipTabs options={TABS} value={tab} onChange={setTab} testid="admin-tabs" />
+      <ChipTabs options={tabs} value={tab} onChange={setTab} testid="admin-tabs" />
       <div className="rounded-2xl bg-surface border border-line p-4">
         {tab === "review" && <ReviewTab reload={refetch} />}
         {tab === "payouts" && <PayoutsTab reload={refetch} />}
         {tab === "users" && <UsersTab />}
         {tab === "posts" && <PostsTab />}
         {tab === "directory" && <DirectoryTab />}
+        {tab === "master" && user.is_admin && <MasterDataTab />}
       </div>
     </div>
   );

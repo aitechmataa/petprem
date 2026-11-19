@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/Bits";
 import { PostCard, PostCardSkeleton } from "@/components/PostCard";
 import { QuickLinks } from "@/components/AppShell";
 import { api } from "@/lib/api";
-import { DIR_CATEGORIES } from "@/lib/constants";
+import { DIR_LABELS } from "@/lib/constants";
 
 export function ChipTabs({ options, value, onChange, testid }) {
   return (
@@ -60,7 +60,7 @@ function SideRail() {
         <p className="font-bold text-ink flex items-center gap-2"><Stethoscope className="w-4 h-4 text-palm" />Local Vets, Groomers & Boarding</p>
         <ul className="mt-3 space-y-2.5">
           {data.map((d) => (
-            <li key={d.listing_id} className="text-sm"><p className="font-semibold text-ink truncate">{d.name}</p><p className="text-ink3 text-xs">{DIR_CATEGORIES[d.category]} · {d.neighborhood}, {d.city}</p></li>
+            <li key={d.listing_id} className="text-sm"><p className="font-semibold text-ink truncate">{d.name}</p><p className="text-ink3 text-xs">{DIR_LABELS[d.category]} · {d.neighborhood}, {d.city}</p></li>
           ))}
         </ul>
         <Link to="/directory" className="mt-3 inline-block text-sm font-bold text-brand" data-testid="side-directory-link">Open directory →</Link>
